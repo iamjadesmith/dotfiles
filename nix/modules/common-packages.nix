@@ -90,5 +90,9 @@ in
     commonPackages
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxPackages
     ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && isServer) linuxServerPackages
+    ++ lib.optional (builtins.elem (meta.hostname or meta.name or "") [
+      "mjolnir"
+      "mini"
+    ]) pkgs.antigravity-cli
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin darwinPackages;
 }
