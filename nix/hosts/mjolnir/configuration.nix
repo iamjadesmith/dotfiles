@@ -20,6 +20,7 @@ in
     ./external.nix
     ./personal.nix
     ./scans.nix
+    ./syncthing.nix
   ];
 
   dotfiles.sops = {

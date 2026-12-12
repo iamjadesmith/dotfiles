@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   meta,
   pkgs,
   self,
@@ -51,7 +52,9 @@ in
       "ghostty"
       "obsidian"
       "hammerspoon"
-    ];
+    ]
+    # Runs Syncthing for nix/home/syncthing.nix; see the comment there.
+    ++ lib.optional (meta.name == "mini") "syncthing-app";
     taps = [
       "anomalyco/tap"
     ];

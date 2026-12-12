@@ -29,7 +29,9 @@ in
         ;
       enableNeovim = false;
     })
-  ];
+  ]
+  # Only the always-on mini bridges the iCloud vault to mjolnir.
+  ++ lib.optional (meta.name == "mini") ./syncthing.nix;
 
   programs.ghostty = import ./ghostty.nix { inherit meta pkgs; };
 
