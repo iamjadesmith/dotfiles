@@ -2,8 +2,8 @@
 let
   host = "huginn.joejad.com";
   secret = { sopsFile = ../../secrets/mjolnir/huginn.yaml; mode = "0400"; owner = "root"; };
-  # Restricted initial allowlist, not a copy of the shared services VLANs.
-  clients = [ "10.3.0.4/32" "100.75.167.33/32" "100.123.40.49/32" "100.80.128.77/32" ];
+  # OPNsense controls routed LAN access; Tailscale policy controls tailnet access.
+  clients = [ "0.0.0.0/0" "::/0" ];
 in {
   imports = [ inputs.huginn.nixosModules.default ];
   sops.secrets = {
