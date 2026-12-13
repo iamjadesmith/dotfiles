@@ -19,6 +19,7 @@ in
     ./homelab.nix
     ./external.nix
     ./personal.nix
+    ./huginn.nix
     ./scans.nix
     ./syncthing.nix
   ];

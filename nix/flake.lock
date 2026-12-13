@@ -124,6 +124,27 @@
         "type": "github"
       }
     },
+    "huginn": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797128553,
+        "narHash": "sha256-BHTXTY4v8GaYCWgFWb+BnjB3tK0515LzbAkwWipBsP0=",
+        "ref": "main",
+        "rev": "62de6249a368699136f75358c2ab556f5bc0125f",
+        "revCount": 2,
+        "type": "git",
+        "url": "http://joejadserver.joejad.lan:3000/jade/huginn.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "http://joejadserver.joejad.lan:3000/jade/huginn.git"
+      }
+    },
     "mealPlanner": {
       "inputs": {
         "nixpkgs": [
@@ -210,6 +231,7 @@
         "foodLog": "foodLog",
         "golfRust": "golfRust",
         "home-manager": "home-manager",
+        "huginn": "huginn",
         "mealPlanner": "mealPlanner",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
