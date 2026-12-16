@@ -131,11 +131,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797390484,
-        "narHash": "sha256-QE/W67LpK1/3WRl4yKzXebbUsv4pNvV8WLtbk0UijPA=",
+        "lastModified": 1797392512,
+        "narHash": "sha256-wqt9T9RyZtFo6cOV/BLQ0aTNr/Rg5XsX6K06ewECMJ4=",
         "ref": "main",
-        "rev": "7e226f3fb981747a13a189d30bd81b14460d37ec",
-        "revCount": 12,
+        "rev": "fb64e01d47af23d708075b137149c7bcbb64ee1a",
+        "revCount": 13,
         "type": "git",
         "url": "http://joejadserver.joejad.lan:3000/jade/huginn.git"
       },
