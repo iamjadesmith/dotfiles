@@ -378,11 +378,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795017898,
-        "narHash": "sha256-2WRazdOtXspTpuWzbV2tcGNDXGXGTlu5kckDTUA+N3w=",
+        "lastModified": 1797901845,
+        "narHash": "sha256-AaleZqENTYP8pvZEGh6vHFtqP/AlUXDIir87vcg6dGY=",
         "ref": "main",
-        "rev": "f82c3928637bd8f8582590ea819e276803e200c5",
-        "revCount": 36,
+        "rev": "6b348123ccb7fb4975c4b7897d33e3073236b3f7",
+        "revCount": 37,
         "type": "git",
         "url": "http://joejadserver.joejad.lan:3000/jade/workout_rust.git"
       },
