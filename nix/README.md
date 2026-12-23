@@ -133,6 +133,17 @@ sudo nixos-rebuild switch --flake ~/.dotfiles/nix#mjolnir \
 
 Repeat `--override-input` for each app that is not already in the Nix store.
 
+## Local Admin Proxies On Mjolnir
+
+`external.nix` proxies `opnsense.joejad.com`, `proxmox.joejad.com`, and `backup.joejad.com` to the OPNsense,
+Proxmox VE, and Proxmox Backup Server web UIs, limited to the mjolnir, mini, Proxmox, WireGuard, and
+Tailscale ranges. They depend on OPNsense for:
+
+- Unbound host overrides pointing each name at `10.3.0.2`.
+- A rule passing `10.3.0.2` to `10.0.25.5:8006` and `10.0.25.8:8007`.
+
+Keep the names out of public DNS and every Cloudflare Tunnel configuration.
+
 ## Wedding Private Preview On Mjolnir
 
 Mjolnir fetches an explicitly reviewed `wedding-rsvp` revision from internal Forgejo and runs its
