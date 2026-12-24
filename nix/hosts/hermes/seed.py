@@ -28,7 +28,7 @@ def definitions(jobs):
     result=[]
     for job in jobs:
         spec={k:v for k,v in job.items() if not k.startswith('last_') and k not in
-              ('fire_claim','failure_streak','monitor_state','next_run_at','paused_at','paused_reason')}
+              ('canonical_completions','fire_claim','failure_streak','monitor_state','next_run_at','paused_at','paused_reason')}
         if spec.get('repeat'):
             spec['repeat']={'times':spec['repeat']['times'],'completed':0}
         result.append(spec)
@@ -53,11 +53,12 @@ def snapshot(root):
 
 
 def restore(root, doc, install):
+    expected=definitions(doc['jobs'])  # Normalize older encrypted seeds as well.
     jobs=root/'.hermes/cron/jobs.json'
     if install and not jobs.exists():
         from cron.jobs import compute_next_run
         ready=[]
-        for job in doc['jobs']:
+        for job in expected:
             if job['schedule']['kind']!='cron' or (job.get('repeat') or {}).get('times') is not None:
                 raise ValueError('review one-off jobs manually')
             deadline=compute_next_run(job['schedule']) if job['enabled'] else None
@@ -65,7 +66,7 @@ def restore(root, doc, install):
             ready.append(dict(job,next_run_at=deadline))
         apply(root,{'.hermes/cron/jobs.json':json.dumps({'jobs':ready})},True)
     if jobs.is_symlink():raise ValueError('unexpected job link')
-    different=not jobs.is_file() or definitions(json.loads(jobs.read_text())['jobs'])!=doc['jobs']
+    different=not jobs.is_file() or definitions(json.loads(jobs.read_text())['jobs'])!=expected
     return apply(root,doc['files'],install)+int(different)
 
 
@@ -85,7 +86,7 @@ if __name__=='__main__':
             with tempfile.TemporaryDirectory(dir=os.environ.get('XDG_RUNTIME_DIR','/dev/shm')) as tmp:
                 target=pathlib.Path(tmp)
                 changes=restore(target,doc,True)
-                if snapshot(target)!=doc:sys.exit('Round-trip mismatch')
+                if snapshot(target)!=dict(doc,jobs=definitions(doc['jobs'])):sys.exit('Round-trip mismatch')
         else:
             changes=restore(root,doc,mode=='install')
         print('Seed:',len(doc['files']),'files,',len(doc['jobs']),'job definitions,',changes,'differences')

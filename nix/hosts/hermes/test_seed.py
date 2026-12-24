@@ -33,6 +33,21 @@ class Seed(unittest.TestCase):
         self.assertEqual(result['enabled'],False)
         self.assertEqual(result['schedule'],job['schedule'])
 
+    def test_completion_history_is_not_configuration(self):
+        f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
+        spec=dict(id='x',enabled=True,prompt='go',schedule={'kind':'cron'})
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            p=root/'.hermes/cron/jobs.json';p.parent.mkdir(parents=True)
+            old={'files':{},'jobs':[dict(spec,canonical_completions=['prior'])]}
+            p.write_text(json.dumps({'jobs':[dict(spec,canonical_completions=['latest'])]}))
+            before=p.read_bytes()
+            self.assertEqual(f['restore'](root,old,False),0)
+            self.assertEqual(before,p.read_bytes())
+            self.assertEqual(f['definitions'](old['jobs']),[spec])
+            p.write_text(json.dumps({'jobs':[dict(spec,enabled=False)]}))
+            self.assertEqual(f['restore'](root,old,False),1)
+
     def test_roundtrip(self):
         f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
         self.assertTrue(callable(f.get('snapshot')))
