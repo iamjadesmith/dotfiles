@@ -94,6 +94,13 @@
       darwinHomeDirectory = "/Users/${darwinUser}";
       nixosHosts = [
         {
+          name = "hermes";
+          server = true;
+          # Keep the staged guest off automatic upgrades and mDNS publishing.
+          managedUpdates = false;
+          publishMdns = false;
+        }
+        {
           name = "joejadserver";
           server = true;
         }
@@ -126,14 +133,14 @@
             };
             system = "x86_64-linux";
             modules = [
-              ./modules/dotfiles/mdns.nix
+              (if host.publishMdns or true then ./modules/dotfiles/mdns.nix else { })
               ./modules/dotfiles/server.nix
               ./modules/dotfiles/jade.nix
               ./modules/dotfiles/sops.nix
               ./modules/dotfiles/docker.nix
               ./modules/dotfiles/borg.nix
               ./modules/dotfiles/kuma-push.nix
-              ./modules/nix-maintenance.nix
+              (if host.managedUpdates or true then ./modules/nix-maintenance.nix else { })
               ./modules/common-packages.nix
               disko.nixosModules.disko
               sops-nix.nixosModules.sops
@@ -157,21 +164,7 @@
             ];
           };
         }) nixosHosts
-      ) // {
-        hermes = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; meta = { hostname = "hermes"; server = true; }; };
-          modules = [
-            ./modules/dotfiles/server.nix
-            ./modules/dotfiles/jade.nix
-            disko.nixosModules.disko
-            sops-nix.nixosModules.sops
-            ./hosts/hermes/configuration.nix
-            ./hosts/hermes/hardware-configuration.nix
-            ./hosts/hermes/disko-config.nix
-          ];
-        };
-      };
+      );
 
       darwinConfigurations = builtins.listToAttrs (
         map (host: {

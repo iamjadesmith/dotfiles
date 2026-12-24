@@ -1,5 +1,7 @@
 # Hermes guest
 
+Use the shared server Home Manager profile. Before the first interactive login, check out the reviewed dotfiles revision as `jade` at `~/.dotfiles`. Neovim, Starship, OpenCode and the shell aliases refer to files in that checkout, not copies in the Nix store. Keep the checkout in sync with the system revision.
+
 Build from `nix/` with `nix build .#nixosConfigurations.hermes.config.system.build.toplevel`.
 For a fresh guest, build `.#nixosConfigurations.hermes.config.system.build.diskoImagesScript` and run its output in an empty directory on a KVM builder. Import `main.qcow2` as a **new** 200 GiB VirtIO SCSI disk, attach a separate EFI disk (no Secure Boot), use Q35/OVMF and enable the QEMU guest agent. Never partition a live guest. Check the intended network and host key via the guest agent before SSH. The guest uses DHCP. Register the assigned address in local DNS only at handoff.
 
