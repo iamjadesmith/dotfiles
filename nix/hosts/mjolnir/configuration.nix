@@ -168,7 +168,10 @@ in
     gateway = [ "10.3.0.1" ];
     # OPNsense's Unbound serves the joejad.com and joejad.lan records for the whole network.
     # Route private names to this link without changing short-name search order.
-    domains = [ "~joejad.lan" ];
+    domains = [
+      "~joejad.lan"
+      "~joejad.com"
+    ];
     dns = [
       "10.3.0.1"
       "${ulaPrefix}::1"
