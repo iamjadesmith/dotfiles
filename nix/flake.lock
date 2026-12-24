@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798139393,
-        "narHash": "sha256-TWkgkJKFDPFadUKhTgmDxdbOqD9w8pWDxme0pPOa8FI=",
+        "lastModified": 1798147594,
+        "narHash": "sha256-f0/xs6PfWBGNxiLDZSZQ3ZGWtl48t78zievfKipxiIE=",
         "ref": "main",
-        "rev": "97586d0570b5171de58fdc34ffcffa8a704cb49c",
-        "revCount": 3,
+        "rev": "529789e355e084f4d1a21681aece79794c485f09",
+        "revCount": 4,
         "type": "git",
         "url": "http://joejadserver.joejad.lan:3000/jade/bingo_rust.git"
       },
