@@ -70,6 +70,8 @@ in
   systemd.user.services = {
     hermes-gateway = lib.recursiveUpdate (unit "Hermes gateway" "${agent}/bin/hermes gateway run") {
       environment.HERMES_SUPERVISED_CHILD = "1";
+      # discord.py probes libopus via ctypes at gateway startup.
+      environment.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.libopus ];
     };
     huginn-api =
       lib.recursiveUpdate
