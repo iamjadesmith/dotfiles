@@ -8,6 +8,7 @@
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
     ./services.nix
+    ./private.nix
   ];
   dotfiles.server = {
     enable = true;

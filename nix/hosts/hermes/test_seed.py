@@ -1,0 +1,49 @@
+import unittest, tempfile, pathlib, json, runpy
+
+class Seed(unittest.TestCase):
+    def test_seed_no_overwrite(self):
+        script=pathlib.Path(__file__).with_name('seed.py')
+        self.assertTrue(script.exists())
+        seed=runpy.run_path(str(script))['apply']
+        with tempfile.TemporaryDirectory() as tmp:
+            root=pathlib.Path(tmp)
+            files={'.hermes/scripts/check.py':'first'}
+            self.assertNotEqual(seed(root,files,False),0)
+            self.assertFalse((root/'.hermes').exists())
+            self.assertEqual(seed(root,files,True),0)
+            p=root/next(iter(files));self.assertEqual(p.read_text(),'first')
+            self.assertEqual(p.stat().st_mode & 0o077,0)
+            p.write_text('new')
+            self.assertNotEqual(seed(root,files,True),0)
+            self.assertEqual(p.read_text(),'new')
+            for bad in ['.ssh/authorized_keys','.hermes/state.db','.hermes/scripts/../../evil.py','/etc/evil']:
+                with self.assertRaises(ValueError):seed(root,{bad:'x'},True)
+            (root/'.hermes/scripts/link.py').symlink_to(p)
+            with self.assertRaises(ValueError):seed(root,{'.hermes/scripts/link.py':'x'},True)
+
+    def test_definition(self):
+        f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
+        self.assertIn('definitions',f)
+        job=dict(id='test',prompt='go',schedule={'kind':'cron'},enabled=False,last_status='bad',last_run_at='old',next_run_at='old',repeat=dict(times=None,completed=8),state='paused')
+        result=f['definitions']([job])[0]
+        self.assertNotIn('last_status',result)
+        self.assertNotIn('next_run_at',result)
+        self.assertNotIn('last_run_at',result)
+        self.assertEqual(result['repeat'],dict(times=None,completed=0))
+        self.assertEqual(result['enabled'],False)
+        self.assertEqual(result['schedule'],job['schedule'])
+
+    def test_roundtrip(self):
+        f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
+        self.assertTrue(callable(f.get('snapshot')))
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            src,dst=map(pathlib.Path,(a,b))
+            for name in ('.hermes/.env','.hermes/config.yaml','.config/huginn-opnsense/credentials.ini','.config/huginn-runtime/api-key','.hermes/state.db','.hermes/auth.json','.hermes/scripts/newsdesk_prompt.txt'):
+                p=src/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('x')
+            p=src/'.hermes/cron/jobs.json';p.parent.mkdir();p.write_text('{"jobs":[]}')
+            doc=f['snapshot'](src)
+            self.assertNotIn('.hermes/state.db',doc['files'])
+            self.assertNotIn('.hermes/auth.json',doc['files'])
+            self.assertIn('.hermes/scripts/newsdesk_prompt.txt',doc['files'])
+            self.assertEqual(f['restore'](dst,doc,True),0)
+            self.assertEqual(f['snapshot'](dst),doc)
