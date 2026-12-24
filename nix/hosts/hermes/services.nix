@@ -1,0 +1,93 @@
+{
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  # Upstream's Nix function defaults to 0.0.0 even for tagged source.
+  agent = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+    version = "1.1.0";
+  };
+  tools = with pkgs; [
+    agent
+    chromium
+    python3
+    nodejs
+    uv
+    ffmpeg-headless
+    imagemagick
+    gh
+    git
+    ripgrep
+    fd
+    jq
+    coreutils
+    curl
+    rsync
+    openssh
+    bashInteractive
+    sqlite
+    unzip
+    file
+    procps
+    iproute2
+    iputils
+    dnsutils
+    tmux
+  ];
+  home = "/home/jade";
+  runtime = "${home}/.config/huginn-runtime";
+  unit = description: command: {
+    inherit description;
+    wantedBy = [ "default.target" ];
+    unitConfig = {
+      ConditionUser = "jade";
+      # Explicit, root-owned promotion gate, absent on every new restore.
+      ConditionPathExists = "/etc/hermes-live";
+    };
+    environment = {
+      HERMES_HOME = "${home}/.hermes";
+      PATH = lib.mkForce "${lib.makeBinPath tools}:/run/current-system/sw/bin:${home}/.local/bin";
+      CHROME_PATH = "${pkgs.chromium}/bin/chromium";
+    };
+    serviceConfig = {
+      WorkingDirectory = "${home}/.hermes";
+      ExecStart = command;
+      Restart = "always";
+      RestartSec = 10;
+      UMask = "0077";
+      TimeoutStopSec = 120;
+    };
+  };
+in
+{
+  environment.systemPackages = tools ++ [
+    (pkgs.writeShellScriptBin "hermes-python" ''
+      exec ${agent.hermesVenv}/bin/python3 "$@"
+    '')
+  ];
+  systemd.user.services = {
+    hermes-gateway = lib.recursiveUpdate (unit "Hermes gateway" "${agent}/bin/hermes gateway run") {
+      environment.HERMES_SUPERVISED_CHILD = "1";
+    };
+    huginn-api =
+      lib.recursiveUpdate
+        (unit "Huginn local API" "${agent.hermesVenv}/bin/python3 ${runtime}/adapter.py")
+        {
+          environment.HERMES_EXEC_ASK = "1";
+        };
+    huginn-link =
+      (unit "Huginn reverse SSH link" (
+        lib.concatStringsSep " " [
+          "${pkgs.openssh}/bin/ssh -NT -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          "-o ExitOnForwardFailure=yes -o ServerAliveInterval=25 -o ServerAliveCountMax=3"
+          "-o ConnectTimeout=10 -R 127.0.0.1:18642:127.0.0.1:18642 jade@mjolnir.local"
+        ]
+      ))
+      // {
+        after = [ "huginn-api.service" ];
+        wants = [ "huginn-api.service" ];
+      };
+  };
+}

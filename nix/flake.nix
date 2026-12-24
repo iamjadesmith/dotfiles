@@ -2,6 +2,7 @@
   description = "Nixos config flake";
 
   inputs = {
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.0";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager.url = "github:nix-community/home-manager";
@@ -156,7 +157,21 @@
             ];
           };
         }) nixosHosts
-      );
+      ) // {
+        hermes = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs; meta = { hostname = "hermes"; server = true; }; };
+          modules = [
+            ./modules/dotfiles/server.nix
+            ./modules/dotfiles/jade.nix
+            disko.nixosModules.disko
+            sops-nix.nixosModules.sops
+            ./hosts/hermes/configuration.nix
+            ./hosts/hermes/hardware-configuration.nix
+            ./hosts/hermes/disko-config.nix
+          ];
+        };
+      };
 
       darwinConfigurations = builtins.listToAttrs (
         map (host: {
