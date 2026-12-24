@@ -20,6 +20,7 @@ in
     ./external.nix
     ./personal.nix
     ./huginn.nix
+    ./hermes-watch.nix
     ./scans.nix
     ./syncthing.nix
   ];
