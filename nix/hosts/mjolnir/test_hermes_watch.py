@@ -24,6 +24,18 @@ class Probes(unittest.TestCase):
             self.assertEqual(watch['summary']({**good,key:False}),('down',key))
         self.assertEqual(watch['summary']({})[0],'down')
 
+    def test_systemd_directory_credential(self):
+        import runpy, tempfile, os
+        with tempfile.TemporaryDirectory() as tmp:
+            path=pathlib.Path(tmp)/'monitor_url'
+            path.write_text('not-a-url')
+            script=pathlib.Path(__file__).with_name('hermes-watch.py')
+            with patch.dict(os.environ, CREDENTIALS_DIRECTORY=tmp):
+                with patch('subprocess.check_output',side_effect=TimeoutError), patch('urllib.request.build_opener',side_effect=TimeoutError):
+                    with self.assertRaises(SystemExit) as result:
+                        runpy.run_path(str(script),run_name='__main__')
+            self.assertEqual(result.exception.code,'Kuma notification failed')
+
     def test_push_no_redirect_or_foreign_origin(self):
         import runpy
         watch=runpy.run_path(str(pathlib.Path(__file__).with_name('hermes-watch.py')))

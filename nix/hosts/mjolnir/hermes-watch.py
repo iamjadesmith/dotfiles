@@ -87,7 +87,7 @@ if __name__=='__main__':
     results=probe(guest,tunnel,backups)
     status,message=summary(results)
     print('Hermes:', status, message, flush=True)
-    path=pathlib.Path(os.environ.get('CREDENTIALS_DIRECTORY','/nonexistent'))/'monitor/url'
+    path=pathlib.Path(os.environ.get('CREDENTIALS_DIRECTORY','/nonexistent'))/'monitor_url'
     if path.is_file():
         try:
             url=push_url(path.read_text(),status,message)
