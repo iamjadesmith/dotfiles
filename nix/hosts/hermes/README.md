@@ -7,6 +7,22 @@ For a fresh guest, build `.#nixosConfigurations.hermes.config.system.build.disko
 
 The system intentionally does not self-update. Update the release tag in `flake.nix` and matching version argument in `services.nix` together; verify the lock revision against the peeled upstream tag. Build, test, and only then activate. Use `hermes-python` to run private adapter tests with the same dependencies as the gateway.
 
+## Native runtime checks
+
+Keep `~/.hermes/tools` out of restores from non-Nix machines. A recorded PM Python
+there makes unpinned cron scripts look for a dependency venv inside the immutable
+package instead of using the Nix environment. Preserve an old cache outside the
+active path rather than editing `facts.json` or installing generic binaries.
+Use the flake for Python, Node and Chromium. The managed browser override in
+`/etc/hermes/config.yaml` takes precedence over the per-profile browser path.
+
+Run `hermes-runtime-check` as Jade after upgrades. It runs a temporary unpinned
+script and checks a fresh local browser's DevTools endpoint without invoking the
+model, reading production jobs or delivering messages. On the live guest the
+same check runs at boot and when its unit changes; inspect `systemctl status
+hermes-runtime-check` and `journalctl -u hermes-runtime-check`. Failure does not
+block the gateway. Recheck actual browser automation and scheduled ticks too.
+
 ## Recovery and promotion
 
 The flake does not contain credentials, conversation data, or the private adapter. Keep a separate protected backup of the guest. When restoring a whole VM, disconnect the NIC before its first boot, remove any restored `/etc/hermes-live` marker and stop all three user units before reconnecting. Keep restored machines isolated from the production writer.

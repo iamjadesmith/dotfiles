@@ -62,7 +62,36 @@ let
   };
 in
 {
+  # CHROME_PATH alone does not select the browser_exec backend. Hermes reads
+  # this managed overlay for both the gateway and interactive invocations.
+  environment.etc."hermes/config.yaml".text = builtins.toJSON {
+    browser.executable_path = lib.getExe pkgs.chromium;
+  };
+
+  # Check at boot and when the unit or its Nix inputs change, outside gateway startup:
+  # a broken browser should not prevent recovery over Discord.
+  systemd.services.hermes-runtime-check = {
+    description = "Check Hermes default cron and headless browser";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    unitConfig.ConditionPathExists = "/etc/hermes-live";
+    path = tools;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      User = "jade";
+      UMask = "0077";
+      PrivateTmp = true;
+      TimeoutStartSec = 90;
+      ExecStart = "${agent.hermesVenv}/bin/python3 ${./runtime-smoke.py}";
+    };
+  };
+
   environment.systemPackages = tools ++ [
+    (pkgs.writeShellScriptBin "hermes-runtime-check" ''
+      export PATH="${lib.makeBinPath tools}:$PATH"
+      exec ${agent.hermesVenv}/bin/python3 ${./runtime-smoke.py}
+    '')
     (pkgs.writeShellScriptBin "hermes-python" ''
       exec ${agent.hermesVenv}/bin/python3 "$@"
     '')
