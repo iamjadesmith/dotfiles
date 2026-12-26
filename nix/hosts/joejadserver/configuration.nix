@@ -15,6 +15,7 @@ in
   imports = [
     (modulesPath + "/profiles/qemu-guest.nix")
     ./services.nix
+    ./opn.nix
   ];
 
   dotfiles.sops = {
