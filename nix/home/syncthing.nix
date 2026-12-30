@@ -5,7 +5,7 @@
   ...
 }:
 
-# The mini bridges the iCloud Obsidian vault to mjolnir; see nix/README.md.
+# The mini bridges the iCloud Obsidian vault to mjolnir and Hermes; see nix/README.md.
 let
   vaultPath = "${homeDirectory}/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian";
   # Device IDs are public identifiers, not secrets.
@@ -20,6 +20,10 @@ in
     settings = {
       # Tailscale carries all traffic. `mjolnir` resolves to the LAN address on
       # the mini and MagicDNS names do not resolve, so use the tailnet IP.
+      devices.hermes = {
+        id = "UDTDJJ3-5LU5A7M-A2G64W5-GLNXKPX-UNDL32G-XQFSWQL-R6O6OJX-6AO4MAD";
+        addresses = [ "tcp://100.111.128.15:22000" ];
+      };
       devices.mjolnir = {
         id = mjolnirDeviceId;
         addresses = [ "tcp://100.75.221.122:22000" ];
@@ -30,7 +34,10 @@ in
         path = vaultPath;
         type = "sendreceive";
         fsWatcherEnabled = true;
-        devices = [ "mjolnir" ];
+        devices = [
+          "mjolnir"
+          "hermes"
+        ];
       };
 
       options = {

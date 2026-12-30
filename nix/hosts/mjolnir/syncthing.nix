@@ -17,6 +17,10 @@ in
     overrideFolders = true;
 
     settings = {
+      devices.hermes = {
+        id = "UDTDJJ3-5LU5A7M-A2G64W5-GLNXKPX-UNDL32G-XQFSWQL-R6O6OJX-6AO4MAD";
+        addresses = [ "tcp://100.111.128.15:22000" ];
+      };
       devices.mac-mini = {
         id = macMiniDeviceId;
         addresses = [ "tcp://100.75.167.33:22000" ];
@@ -28,7 +32,10 @@ in
         path = vaultPath;
         type = "sendreceive";
         fsWatcherEnabled = true;
-        devices = [ "mac-mini" ];
+        devices = [
+          "mac-mini"
+          "hermes"
+        ];
         versioning = {
           type = "staggered";
           params = {

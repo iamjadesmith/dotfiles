@@ -188,9 +188,9 @@ Latency is set to PipeWire's minimum of `raop.latency.ms = 250`, about 0.5 s end
 
 `SUPER+A` or `homepod toggle` switches between the Office HomePod and the wired output; `homepod on`, `off`, and `status` also work.
 
-## Obsidian Sync Between The Mini And Mjolnir
+## Obsidian Sync: Mini, Mjolnir and Hermes
 
-iCloud syncs the Obsidian vault to the Apple devices, and Syncthing syncs it between the always-on mini and `~/obsidian` on mjolnir over Tailscale (folder ID `obsidian-vault`). The config is in `home/syncthing.nix` and `hosts/mjolnir/syncthing.nix`. Both sides dial the other's tailnet IP, because `mjolnir` resolves to the LAN address on the mini; global discovery, relays, and NAT traversal are off. mjolnir keeps 30 days of staggered versions in `~/obsidian/.stversions`.
+iCloud syncs the Apple devices. Syncthing shares `obsidian-vault` bidirectionally between the always-on mini and `~/obsidian` on both mjolnir and hermes. See `home/syncthing.nix` and `hosts/{mjolnir,hermes}/syncthing.nix`. Each peer dials both others by tailnet IP; global discovery, relays and NAT traversal are off. Both Linux hosts retain 30 days of staggered versions in `~/obsidian/.stversions`. Keep device keys private and unique. On restore, never run two instances with the same identity. Verify folder health and resolve conflicts before editing.
 
 macOS only lets a launchd job read iCloud Drive after a Full Disk Access grant, and that grant is tied to the binary's hash for ad-hoc-signed Nix and Homebrew-formula binaries, so it breaks on every update. The notarized `syncthing-app` cask therefore runs Syncthing on the mini, with Start at Login on, and Home Manager's `syncthing-init` agent only pushes the declared settings to it. If the folder shows `operation not permitted`, re-check Full Disk Access for `/Applications/Syncthing.app`.
 
