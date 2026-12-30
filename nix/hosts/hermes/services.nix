@@ -62,6 +62,15 @@ let
   };
 in
 {
+  # Keep supervised ssh -N tunnels independent of short-lived worker sessions.
+  systemd.tmpfiles.rules = [ "d ${home}/.ssh/control 0700 jade users -" ];
+  home-manager.users.jade.home.file.".ssh/config".text = ''
+    Match originalhost mini,mjolnir.local user jade !sessiontype none
+      ControlMaster auto
+      ControlPath ~/.ssh/control/%C
+      ControlPersist 10m
+  '';
+
   # CHROME_PATH alone does not select the browser_exec backend. Hermes reads
   # this managed overlay for both the gateway and interactive invocations.
   environment.etc."hermes/config.yaml".text = builtins.toJSON {

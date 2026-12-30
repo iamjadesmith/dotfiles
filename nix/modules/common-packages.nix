@@ -91,6 +91,7 @@ in
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxPackages
     ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && isServer) linuxServerPackages
     ++ lib.optional (builtins.elem (meta.hostname or meta.name or "") [
+      "hermes"
       "mjolnir"
       "mini"
     ]) pkgs.antigravity-cli
