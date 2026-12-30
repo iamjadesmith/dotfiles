@@ -320,11 +320,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794937807,
-        "narHash": "sha256-WZYhR9+0x6deE1MZvr75AboQGkb45/eyIw7QvNIdhfA=",
+        "lastModified": 1798650070,
+        "narHash": "sha256-QkkNsn2SdhyF1+XSTNSbG/oo6C9GoA4qOa35Kp6qxxE=",
         "ref": "main",
-        "rev": "19d53f200eaedec0347d84027b5c82fa19b82eea",
-        "revCount": 6,
+        "rev": "5d0bc399c9d3c6eac17e5d8521b6c2a97674f512",
+        "revCount": 7,
         "type": "git",
         "url": "http://joejadserver.joejad.lan:3000/jade/receipt_breakdown.git"
       },
