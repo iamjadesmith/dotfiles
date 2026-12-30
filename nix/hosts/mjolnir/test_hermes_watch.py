@@ -45,6 +45,23 @@ class Probes(unittest.TestCase):
             with self.assertRaises(ValueError):watch['push_url'](bad,'up','OK')
         self.assertEqual(watch['push_url'](url+'?status=up','down','api,tunnel'),url+'?status=down&msg=api%2Ctunnel')
 
+    def test_mobile_probe_replaces_retired_adapter(self):
+        import runpy, urllib.error
+        w=runpy.run_path(str(pathlib.Path(__file__).with_name('hermes-watch.py')))
+        with patch('subprocess.check_output',return_value='{}') as call:
+            w['guest']()
+            cmd=call.call_args.args[0][-1]
+            for expected in ('hermes-web-link','hermes-gateway','9120','/api/sessions'):
+                self.assertIn(expected,cmd)
+            self.assertNotIn('huginn',cmd)
+        with patch('urllib.request.build_opener') as op:
+            request=op.return_value.open
+            self.assertFalse(w['tunnel']())
+            self.assertEqual(request.call_args.args[0],'http://127.0.0.1:19120/api/sessions')
+            for code in (401,403,500):
+                request.side_effect=urllib.error.HTTPError('url',code,'error',{},None)
+                self.assertEqual(w['tunnel'](),code==401)
+
     def test_tunnel_failure_does_not_mask_guest(self):
         import runpy
         w=runpy.run_path(str(pathlib.Path(__file__).with_name('hermes-watch.py')))

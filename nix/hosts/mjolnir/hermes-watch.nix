@@ -3,7 +3,7 @@
   # Keep the optional Kuma token outside the store and the service environment.
   systemd.tmpfiles.rules = [ "d /var/lib/hermes-watch 0700 root root -" ];
   systemd.services.hermes-watch = {
-    description = "Check Hermes, Huginn and encrypted PBS backups from Mjolnir";
+    description = "Check Hermes Mobile and encrypted PBS backups from Mjolnir";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
     path = [ pkgs.openssh ];

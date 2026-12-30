@@ -37,7 +37,6 @@ let
     tmux
   ];
   home = "/home/jade";
-  runtime = "${home}/.config/huginn-runtime";
   unit = description: command: {
     inherit description;
     wantedBy = [ "default.target" ];
@@ -111,23 +110,5 @@ in
       # discord.py probes libopus via ctypes at gateway startup.
       environment.LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.libopus ];
     };
-    huginn-api =
-      lib.recursiveUpdate
-        (unit "Huginn local API" "${agent.hermesVenv}/bin/python3 ${runtime}/adapter.py")
-        {
-          environment.HERMES_EXEC_ASK = "1";
-        };
-    huginn-link =
-      (unit "Huginn reverse SSH link" (
-        lib.concatStringsSep " " [
-          "${pkgs.openssh}/bin/ssh -NT -o BatchMode=yes -o StrictHostKeyChecking=yes"
-          "-o ExitOnForwardFailure=yes -o ServerAliveInterval=25 -o ServerAliveCountMax=3"
-          "-o ConnectTimeout=10 -R 127.0.0.1:18642:127.0.0.1:18642 jade@mjolnir.local"
-        ]
-      ))
-      // {
-        after = [ "huginn-api.service" ];
-        wants = [ "huginn-api.service" ];
-      };
   };
 }

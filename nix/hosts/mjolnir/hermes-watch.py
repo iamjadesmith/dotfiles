@@ -46,28 +46,26 @@ def ssh(host, command):
 
 
 def guest():
-    # The key never leaves the VM. Verify both authenticated and anonymous requests.
+    # Probe the gateway's mobile endpoint without loading a user's session.
     code = """import http.client,json,pathlib,subprocess
-units=subprocess.run(['systemctl','--user','is-active','hermes-gateway','huginn-api','huginn-link'],text=True,capture_output=True).stdout.split()
-gateway,api,link=[x=='active' for x in units]
+units=subprocess.run(['systemctl','--user','is-active','hermes-gateway','hermes-web-link'],text=True,capture_output=True).stdout.split()
+gateway,link=[x=='active' for x in units]
 result=dict(vm=pathlib.Path('/etc/hermes-live').exists(),gateway=gateway,link=link,api=False)
-def models(headers):
-    conn=http.client.HTTPConnection('127.0.0.1',18642,timeout=4)
-    conn.request('GET','/v1/models',headers=headers)
-    reply=conn.getresponse();body=reply.read();conn.close();return reply.status,body
 try:
-    key=(pathlib.Path.home()/'.config/huginn-runtime/api-key').read_text().strip()
-    status,body=models({'Authorization':'Bearer '+key})
-    result['api']=api and models({})[0]==401 and status==200 and 'data' in json.loads(body)
-except Exception:pass
+    conn=http.client.HTTPConnection('127.0.0.1',9120,timeout=4)
+    conn.request('GET','/api/sessions')
+    result['api']=conn.getresponse().status==401
+    conn.close()
+except (OSError,http.client.HTTPException):pass
 print(json.dumps(result))"""
     return json.loads(ssh('hermes','python3 -c '+shlex.quote(code)))
 
 
 def tunnel():
     try:
-        urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect).open('http://127.0.0.1:18642/v1/models',timeout=5).close()
+        urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect).open('http://127.0.0.1:19120/api/sessions',timeout=5).close()
     except urllib.error.HTTPError as exc:
+        exc.close()
         return exc.code==401
     return False
 

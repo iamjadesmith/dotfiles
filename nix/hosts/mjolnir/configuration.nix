@@ -19,7 +19,6 @@ in
     ./homelab.nix
     ./external.nix
     ./personal.nix
-    ./huginn.nix
     ./hermes-mobile.nix
     ./hermes-watch.nix
     ./scans.nix
