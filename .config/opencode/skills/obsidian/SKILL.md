@@ -1,6 +1,6 @@
 ---
 name: obsidian
-description: Use for requests to find, read, summarize, create, or edit notes in Jade's iCloud-synced Obsidian vault at ~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian on macOS. Follow the vault's AGENTS.md, protect existing content and links, and keep edits narrowly scoped.
+description: Use for requests to find, read, summarize, create, or edit notes in Jade's Obsidian vault on macOS or Syncthing-linked Linux hosts. Follow the vault's AGENTS.md, protect existing content and links, and keep edits narrowly scoped.
 ---
 
 # Jade's Obsidian vault
@@ -8,7 +8,7 @@ description: Use for requests to find, read, summarize, create, or edit notes in
 The vault is synced, user-owned Markdown notes, not a code project. Its location depends on the platform:
 
 - macOS: `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian`, synced by iCloud. This is the source of truth for Jade's Apple devices. Do not use `~/obsidian` on macOS; it is a stale copy.
-- Linux: there is no synced vault. `/home/jade/obsidian` on mjolnir is a leftover copy from the retired LiveSync setup and may be stale; do not treat it as current or edit it unless Jade asks.
+- Linux (hermes and mjolnir): `/home/jade/obsidian` is synchronized by Syncthing with the Mac mini. Exclude `.stversions`, `.trash`, `.stfolder` and conflict copies. Check sync health before sensitive work and stop on conflicts or stale data. Never restart LiveSync.
 
 Work at the path for the current platform, not a guessed Obsidian location. If the vault or its `AGENTS.md` is unavailable, stop and ask; do not create a replacement.
 
