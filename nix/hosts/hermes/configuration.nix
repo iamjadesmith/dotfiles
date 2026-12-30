@@ -24,6 +24,8 @@
   };
   users.users.jade.linger = true;
   services.qemuGuest.enable = true;
+  # Keep using key-based OpenSSH over the tailnet.
+  services.tailscale.enable = true;
   services.openssh.settings.KbdInteractiveAuthentication = false;
   services.avahi = {
     enable = true;
