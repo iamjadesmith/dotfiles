@@ -12,6 +12,27 @@
       mode = "0400";
     };
   };
+  systemd.services.hermes-seed-audit = {
+    description = "Check the private Hermes recovery baseline for drift";
+    unitConfig.ConditionPathExists = "/etc/hermes-live";
+    serviceConfig = {
+      Type = "oneshot";
+      User = "jade";
+      ExecStart = "/run/current-system/sw/bin/hermes-seed audit";
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = "read-only";
+      PrivateNetwork = true;
+      UMask = "0077";
+    };
+  };
+  systemd.timers.hermes-seed-audit = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "*-*-* 04:15:00";
+      Persistent = true;
+    };
+  };
   environment.systemPackages = [
     (pkgs.writeShellScriptBin "hermes-seed" ''
       set -eu

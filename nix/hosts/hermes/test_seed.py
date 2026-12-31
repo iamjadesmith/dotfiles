@@ -48,6 +48,33 @@ class Seed(unittest.TestCase):
             p.write_text(json.dumps({'jobs':[dict(spec,enabled=False)]}))
             self.assertEqual(f['restore'](root,old,False),1)
 
+    def test_new_file_drift(self):
+        f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
+        with tempfile.TemporaryDirectory() as a:
+            root=pathlib.Path(a)
+            p=root/'.hermes/cron/jobs.json';p.parent.mkdir(parents=True);p.write_text('{"jobs":[]}')
+            doc=f['snapshot'](root)
+            s=root/'.hermes/scripts/new.py';s.parent.mkdir();s.write_text('x')
+            self.assertEqual(f['restore'](root,doc,False),1)
+
+    def test_safe_restore(self):
+        f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            src,dst=map(pathlib.Path,(a,b))
+            for name in ('.config/systemd/user/hermes-web-link.service','.config/huginn-runtime/api-key','.config/huginn-opnsense/credentials.ini'):
+                p=src/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('x')
+            p=src/'.hermes/cron/jobs.json';p.parent.mkdir(parents=True)
+            job=dict(id='once',enabled=True,state='scheduled',schedule=dict(kind='once',run_at='2001-01-01T00:00:00Z'),repeat=dict(times=1,completed=0))
+            p.write_text(json.dumps(dict(jobs=[job])))
+            doc=f['snapshot'](src)
+            self.assertEqual(set(doc['files']),{'.config/systemd/user/hermes-web-link.service'})
+            self.assertTrue(doc['jobs'][0]['enabled'])
+            self.assertEqual(f['restore'](dst,doc,True),0)
+            restored=f['snapshot'](dst)['jobs'][0]
+            self.assertFalse(restored['enabled']);self.assertEqual(restored['state'],'paused')
+            self.assertEqual(f['restore'](src,doc,False),0)
+            self.assertFalse((dst/'.config/systemd/user/default.target.wants').exists())
+
     def test_roundtrip(self):
         f=runpy.run_path(str(pathlib.Path(__file__).with_name('seed.py')))
         self.assertTrue(callable(f.get('snapshot')))

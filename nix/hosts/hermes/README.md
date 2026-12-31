@@ -47,6 +47,15 @@ configuration; `hermes-seed rehearse` restores into a temporary runtime director
 compares the result. `hermes-seed install` is only for a non-live, stopped target. It
 fills missing files, never replaces existing files, and reports conflicts. It resets
 execution counters and calculates future deadlines only for a missing job file.
+Finite or non-cron jobs restore paused regardless of their original deadline. Review
+these manually before resuming. Restore the Mobile link file but enable it separately
+only at authorized cutover. Do not replay retired adapter files: old seeds require
+their matching historical utility in isolation. The live 04:15 hermes-seed-audit.timer
+records drift as a failed unit without rewriting the baseline. Inspect with
+`journalctl -u hermes-seed-audit`. It compares the scoped file inventory and job
+definitions, not arbitrary home files. Keep all private tooling and financial state
+in encrypted VM backups, never in Git. The dedicated backup storage handles Hermes
+retention; keep the datastore root prune non-recursive and verify all namespaces.
 This is an explicit recovery baseline, not continuous synchronization. Prioritize the
 latest encrypted VM backup for history, OAuth sessions, memories and databases.
 
