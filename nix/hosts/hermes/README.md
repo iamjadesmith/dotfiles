@@ -100,19 +100,31 @@ Routine use on Hermes: `sudo borg-job-offsite list` and
 `journalctl -u borgbackup-job-offsite`. The job needs `/etc/hermes-live`, so restored
 clones never write to the repository.
 
-With the house lost, from any machine on the tailnet that has Borg 1.4, sops and Jade's
-age key:
+Rehearsed on 2026-12-31 using only GitHub, Sorserver and Jade's age key: about 10 minutes
+to an isolated, verified guest (31 seconds to fetch the data, 7 minutes to download and
+build the system, the rest for the image and first boot). The Hermes flake output needs no
+input from the house, but the Mjolnir output needs the private Forgejo.
+
+With the house lost, use a Linux machine on the tailnet with KVM, Nix, Borg 1.4, sops and
+Jade's age key:
 
 1. Clone this repository. Set `SOPS_AGE_KEY_FILE` and decrypt `secrets/hermes/offsite.yaml`
-   to a private tmpfs directory, giving `ssh_key` mode 0600. Never print either value.
+   to a private directory on tmpfs, giving `ssh_key` mode 0600. Never print either value.
 2. Set `BORG_REPO=borg-hermes@100.71.178.10:.`, `BORG_PASSCOMMAND` and `BORG_RSH` to match
-   `offsite.nix`, including its pinned host key. Run `borg list`, then extract the chosen
-   archive into an empty directory with `borg extract --numeric-ids` as root.
+   `offsite.nix`, including its pinned host key. Run `borg list`, then as root run
+   `borg extract --numeric-ids ::ARCHIVE` in an empty private directory.
 3. Copy `var/lib/hermes-offsite/sqlite/` over the extracted `home/jade/`. The archive
    leaves out the live database files, so skipping this step loses all history.
-4. Build a new guest, restore the SSH host keys first so the seed decrypts, then follow
-   "Recovery and promotion" above. Keep the NIC disconnected until the live marker is
-   confirmed absent.
+4. Build the disk image as described at the top of this file. Create the guest **without a
+   NIC**, import the image and mount its root partition before the first boot.
+5. Copy in only `home/jade`, `var/lib/tailscale` and `etc/ssh/ssh_host_*`, keeping numeric
+   owners. The rest of `etc/ssh` is managed by NixOS. Keep `/home`, `/etc`, `/etc/ssh`,
+   `/var` and `/var/lib` at mode 0755; Borg creates missing parents with the caller's umask.
+   For a rehearsal move `var/lib/tailscale` aside.
+6. Boot and check through the guest agent: `hermes-seed rehearse`, `hermes-runtime-check`,
+   SQLite integrity and Git repositories. The archive has no `/etc/hermes-live`, so the
+   gateway, the Mobile link and this backup stay off. Then follow "Recovery and promotion".
+7. Delete the plaintext copies.
 
 If Hermes damaged the repository, copy a good snapshot over
 `/var/lib/hermes-backup/repo` on Sorserver as root before step 2.
