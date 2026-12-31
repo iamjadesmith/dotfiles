@@ -81,3 +81,41 @@ create a Push monitor in Kuma (e.g. 5 minute heartbeat, notify via Discord) and 
 its URL in `/var/lib/hermes-watch/url` on Mjolnir, root-only 0600. Start the service
 and verify `Kuma acknowledged` and the heartbeat in the dashboard. When the URL is
 absent the service logs locally only. Never commit a Push URL.
+
+## Off-site recovery
+
+`offsite.nix` sends an encrypted Borg archive to Sorserver daily at 04:30. It covers
+`/home/jade` without rebuildable caches, consistent copies of every SQLite database,
+the SSH host keys and the Tailscale state. The NixOS system itself comes from this
+flake. The passphrase and SSH key are in `secrets/hermes/offsite.yaml`, readable by the
+Hermes host key or Jade's own age key. Sorserver never has the passphrase.
+
+`hosts/sorserver/hermes-offsite.nix` gives Hermes a separate account limited to that one
+repository. At 06:00 Sorserver checks the repository and keeps 14 root-owned, read-only
+snapshots in `/var/lib/hermes-backup/snapshots`. Hermes prunes to 7 daily, 4 weekly and
+6 monthly archives. A compromised Hermes could delete the live repository, but not those
+snapshots.
+
+Routine use on Hermes: `sudo borg-job-offsite list` and
+`journalctl -u borgbackup-job-offsite`. The job needs `/etc/hermes-live`, so restored
+clones never write to the repository.
+
+With the house lost, from any machine on the tailnet that has Borg 1.4, sops and Jade's
+age key:
+
+1. Clone this repository. Set `SOPS_AGE_KEY_FILE` and decrypt `secrets/hermes/offsite.yaml`
+   to a private tmpfs directory, giving `ssh_key` mode 0600. Never print either value.
+2. Set `BORG_REPO=borg-hermes@100.71.178.10:.`, `BORG_PASSCOMMAND` and `BORG_RSH` to match
+   `offsite.nix`, including its pinned host key. Run `borg list`, then extract the chosen
+   archive into an empty directory with `borg extract --numeric-ids` as root.
+3. Copy `var/lib/hermes-offsite/sqlite/` over the extracted `home/jade/`. The archive
+   leaves out the live database files, so skipping this step loses all history.
+4. Build a new guest, restore the SSH host keys first so the seed decrypts, then follow
+   "Recovery and promotion" above. Keep the NIC disconnected until the live marker is
+   confirmed absent.
+
+If Hermes damaged the repository, copy a good snapshot over
+`/var/lib/hermes-backup/repo` on Sorserver as root before step 2.
+
+Test both modules in virtual machines with the command at the top of `test-offsite.nix`.
+Run `python3 -B -m unittest test_offsite` in this directory for the database step.

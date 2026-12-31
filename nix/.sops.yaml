@@ -21,6 +21,12 @@ creation_rules:
       - age:
           - *hermes
           - *jade
+  # Access to the off-site backup. Jade's key alone must be able to open it.
+  - path_regex: secrets/hermes/.*\.yaml$
+    key_groups:
+      - age:
+          - *hermes
+          - *jade
   # Secrets for sorserver
   - path_regex: secrets/sorserver/.*\.yaml$
     key_groups:
