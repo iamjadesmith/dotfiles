@@ -127,21 +127,28 @@ in
       "d ${borgHome}/.ssh 0700 borg borg - -"
     ];
 
-    systemd.services.borg-ssh-keygen = {
-      description = "Generate borg SSH key if missing";
-      wantedBy = [ "multi-user.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        User = "borg";
-        Group = "borg";
+    systemd.services = {
+      borg-ssh-keygen = {
+        description = "Generate borg SSH key if missing";
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          User = "borg";
+          Group = "borg";
+        };
+        script = ''
+          if [ ! -f ${borgSshKey} ]; then
+            install -d -m 700 -o borg -g borg ${borgHome}/.ssh
+            ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f ${borgSshKey}
+          fi
+        '';
       };
-      script = ''
-        if [ ! -f ${borgSshKey} ]; then
-          install -d -m 700 -o borg -g borg ${borgHome}/.ssh
-          ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f ${borgSshKey}
-        fi
-      '';
-    };
+    }
+    # The upstream units are Type=simple, so ExecStartPost (the Uptime Kuma push)
+    # would run when a backup starts. With oneshot it runs only after success.
+    // lib.mapAttrs' (
+      name: _job: lib.nameValuePair "borgbackup-job-${name}" { serviceConfig.Type = "oneshot"; }
+    ) cfg.jobs;
 
     services.borgbackup.jobs = lib.mapAttrs mkJob cfg.jobs;
   };
