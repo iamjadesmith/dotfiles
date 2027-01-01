@@ -14,6 +14,7 @@
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Server $hostname;
         proxy_set_header Forwarded "";
         proxy_buffering off;
         proxy_read_timeout 1h;

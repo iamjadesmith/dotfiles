@@ -442,13 +442,8 @@ in
 
   services.deluge = {
     enable = true;
-    # Deluge 2.2.0 uses APIs removed by setuptools 82.
-    package = pkgs.deluge-2_x.overrideAttrs (old: {
-      propagatedBuildInputs = map (
-        dependency:
-        if (dependency.pname or "") == "setuptools" then pkgs.python3Packages.setuptools_80 else dependency
-      ) old.propagatedBuildInputs;
-    });
+    # The package is named deluge-gtk but its Python metadata says deluge.
+    package = pkgs.deluge-2_x.overrideAttrs { dontCheckPythonMetadata = true; };
     web.enable = true;
   };
 
