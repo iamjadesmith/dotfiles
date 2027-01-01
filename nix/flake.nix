@@ -136,6 +136,7 @@
               ./modules/dotfiles/docker.nix
               ./modules/dotfiles/borg.nix
               ./modules/dotfiles/kuma-push.nix
+              ./modules/dotfiles/build-ahead
               (if host.managedUpdates or true then ./modules/nix-maintenance.nix else { })
               ./modules/common-packages.nix
               disko.nixosModules.disko

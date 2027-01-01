@@ -140,6 +140,9 @@ in
     };
   };
 
+  # Saturday build of Sunday's upgrade; see modules/dotfiles/build-ahead.
+  dotfiles.buildAhead.enable = true;
+
   # Push monitors on uptime.joejad.com; see modules/dotfiles/kuma-push.nix.
   dotfiles.kumaPush = {
     units = [

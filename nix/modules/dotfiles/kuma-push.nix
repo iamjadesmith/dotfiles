@@ -34,6 +34,12 @@ let
         "$(< "$url_file")"
     '';
 
+  failureScript =
+    name:
+    pkgs.writeShellScript "kuma-push-${name}-failure" ''
+      [[ "$SERVICE_RESULT" == success ]] || exec ${pushScript name} down "failed: $SERVICE_RESULT"
+    '';
+
   dumpCheckName = "postgres-dump-check";
   dumpCheck = pkgs.writeShellScript dumpCheckName ''
     stale=()
@@ -64,6 +70,16 @@ in
       '';
     };
 
+    failureUnits = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "build-ahead" ];
+      description = ''
+        Services that push "down" to the same monitor as soon as a run fails,
+        instead of waiting for the missed heartbeat.
+      '';
+    };
+
     postgresDumps.enable = lib.mkEnableOption ''
       a daily check that every services.postgresqlBackup dump is under 26 hours
       old, pushed to the Uptime Kuma URL in /var/lib/kuma-push/${dumpCheckName}
@@ -72,15 +88,24 @@ in
 
   config = lib.mkMerge [
     {
-      systemd.tmpfiles.rules = lib.mkIf (cfg.units != [ ] || cfg.postgresDumps.enable) [
-        "d ${urlDir} 0700 root root - -"
-      ];
+      systemd.tmpfiles.rules =
+        lib.mkIf (cfg.units != [ ] || cfg.failureUnits != [ ] || cfg.postgresDumps.enable)
+          [
+            "d ${urlDir} 0700 root root - -"
+          ];
 
       # ExecStartPost only runs when the service succeeded. "-" keeps a failed
       # push from marking the job failed; "+" runs it as root outside the unit's
       # sandbox, so jobs with their own user can still read the root-only URL.
       systemd.services = lib.genAttrs cfg.units (name: {
         serviceConfig.ExecStartPost = lib.mkAfter [ "-+${pushScript name}" ];
+      });
+    }
+
+    {
+      # ExecStopPost also runs after success, so check the result first.
+      systemd.services = lib.genAttrs cfg.failureUnits (name: {
+        serviceConfig.ExecStopPost = lib.mkAfter [ "-+${failureScript name}" ];
       });
     }
 
