@@ -42,6 +42,21 @@
         "url": "http://joejadserver.joejad.lan:3000/jade/budget.git"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1798606803,
+        "narHash": "sha256-r7jU7z5o2wDXeO22PmBfFRp/z1HHUij20sVSKat+RNI=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "4686550ff7a79ed02bde8837276354f25a9a88fd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -463,16 +478,17 @@
     },
     "tracker": {
       "inputs": {
+        "crane": "crane",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795186350,
-        "narHash": "sha256-sW8OvxK76Zd3enmxmprxxhMmvhobUbESutUg9bNqEfk=",
+        "lastModified": 1798842178,
+        "narHash": "sha256-bELaxnYFOPUCS9Os6NUDLbf/XNnqI3NRqTurFrgybdk=",
         "ref": "main",
-        "rev": "576b7addb7f4ba708e6dd1fc838e1c87fa97555b",
-        "revCount": 3,
+        "rev": "c70449e45cac7c0a3e7553a4731711687a3f7714",
+        "revCount": 4,
         "type": "git",
         "url": "http://joejadserver.joejad.lan:3000/jade/tracker.git"
       },
